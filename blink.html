@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📅 Agenda Wii</title>
+<style>
+    body {
+        font-family: 'Arial', sans-serif;
+        background-color: #E0F7FA;
+        display: flex;
+        justify-content: center;
+        padding: 50px;
+    }
+    .container {
+        background-color: #ffffff;
+        border-radius: 20px;
+        padding: 25px;
+        width: 420px;
+        box-shadow: 0px 0px 25px rgba(0,0,0,0.2);
+    }
+    h2 {
+        text-align: center;
+        color: #007C91;
+        margin-bottom: 20px;
+        font-size: 24px;
+    }
+    #reunioes {
+        list-style: none;
+        padding: 0;
+        margin-bottom: 20px;
+    }
+    #reunioes li {
+        background-color: #B2EBF2;
+        margin: 8px 0;
+        padding: 12px;
+        border-radius: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 15px;
+    }
+    .nova-reuniao {
+        display: none;
+        margin-top: 15px;
+        animation: slideIn 0.3s;
+    }
+    input, input[type=datetime-local] {
+        width: 100%;
+        padding: 8px;
+        margin: 5px 0 10px 0;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        font-size: 14px;
+    }
+    button {
+        background-color: #00BCD4;
+        color: white;
+        border: none;
+        padding: 12px 18px;
+        font-size: 16px;
+        border-radius: 15px;
+        cursor: pointer;
+        margin-top: 10px;
+        transition: transform 0.1s;
+    }
+    button:hover {
+        background-color: #0097A7;
+        transform: scale(1.05);
+    }
+    .delete-btn {
+        background: none;
+        font-size: 22px;
+        cursor: pointer;
+        margin-left: 10px;
+    }
+    #okBtn {
+        display: none;
+        width: 100%;
+        background-color: #4CAF50;
+        font-size: 18px;
+    }
+    @keyframes slideIn {
+        from {opacity: 0; transform: translateY(-10px);}
+        to {opacity: 1; transform: translateY(0);}
+    }
+    @keyframes blink {
+        0% {opacity: 1;}
+        50% {opacity: 0.5;}
+        100% {opacity: 1;}
+    }
+    .pisca {
+        animation: blink 1s infinite;
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <h2> Minhas Reuniões </h2>
+    <ul id="reunioes"></ul>
+    <button id="novaBtn"> Nova Reunião➕</button>
+    <div class="nova-reuniao" id="novaReuniao">
+        <label>📌 Nome:</label>
+        <input type="text" id="nome" placeholder="📝 Digite o nome da reunião">
+        <label>📅Data e Hora:</label>
+        <input type="datetime-local" id="dataHora">
+        <button id="proximoBtn">Próximo⏰ </button>
+    </div>
+    <button id="okBtn">✅ OK</button>
+</div>
+
+<audio id="somFlip" src="sound/flip.wav" loop></audio>
+<audio id="somTrash" src="sound/trash.wav"></audio>
+
+<script>
+const novaBtn = document.getElementById('novaBtn');
+const novaReuniao = document.getElementById('novaReuniao');
+const proximoBtn = document.getElementById('proximoBtn');
+const reunioesList = document.getElementById('reunioes');
+const nomeInput = document.getElementById('nome');
+const dataHoraInput = document.getElementById('dataHora');
+const somFlip = document.getElementById('somFlip');
+const somTrash = document.getElementById('somTrash');
+const okBtn = document.getElementById('okBtn');
+
+novaBtn.addEventListener('click', () => {
+    novaReuniao.style.display = 'block';
+});
+
+proximoBtn.addEventListener('click', () => {
+    const nome = nomeInput.value;
+    const dataHora = dataHoraInput.value;
+
+    if(nome && dataHora){
+        const li = document.createElement('li');
+        li.textContent = `📝 ${nome} ⏰ ${new Date(dataHora).toLocaleString('pt-BR')}`;
+
+        // Botão de lixeira 🗑️
+        const deleteBtn = document.createElement('button');
+        deleteBtn.innerHTML = '🗑️';
+        deleteBtn.classList.add('delete-btn');
+        li.appendChild(deleteBtn);
+
+        deleteBtn.addEventListener('click', () => {
+            li.remove();
+            somTrash.play();
+        });
+
+        reunioesList.appendChild(li);
+
+        nomeInput.value = '';
+        dataHoraInput.value = '';
+        novaReuniao.style.display = 'none';
+
+        // Programar som na hora marcada
+        const now = new Date();
+        const reuniãoDate = new Date(dataHora);
+        const delay = reuniãoDate - now;
+        if(delay > 0){
+            setTimeout(() => {
+                somFlip.play();
+                okBtn.style.display = 'block';
+                okBtn.classList.add('pisca');
+            }, delay);
+        }
+    }
+});
+
+// Botão OK ✅ para parar som
+okBtn.addEventListener('click', () => {
+    somFlip.pause();
+    somFlip.currentTime = 0;
+    okBtn.style.display = 'none';
+    okBtn.classList.remove('pisca');
+});
+</script>
+</body>
+</html>
+
